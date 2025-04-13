@@ -30,3 +30,16 @@ assert_eq!(
     esfand_end.first_day_of_month(),
     ParsiDate::new(1404, 12, 1).unwrap()
 );
+```
+
+## Safety Guarantees
+
+**Preconditions:**
+
+Original date must be valid (checked in debug builds)
+Persian calendar always has valid 1st day for any valid month/year
+
+**Performance:**
+
+Avoids redundant validation checks
+Uses new_unchecked for zero-cost conversion

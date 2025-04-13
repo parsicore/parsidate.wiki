@@ -1,5 +1,3 @@
-# `add_years` Method Documentation
-
 Adds a specified number of years to a `ParsiDate`, returning a new `ParsiDate`.
 
 ## Behavior

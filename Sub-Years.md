@@ -1,4 +1,4 @@
-# `sub_years` Method 
+# Method `sub_years` 
 
 Subtracts a specified number of years from this `ParsiDate`, returning a new `ParsiDate`.
 

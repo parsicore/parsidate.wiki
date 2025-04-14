@@ -1,51 +1,61 @@
-# `first_day_of_year` Function
+# Method `first_day_of_year`
 
-Returns a new `ParsiDate` representing Farvardin 1st (Nowruz) of the current date's year.
+Returns a new `ParsiDate` instance representing the first day (Farvardin 1st) of the year corresponding to the date represented by `self`.
 
-## Implementation Details
-- **Unsafe Optimization**: Uses `ParsiDate::new_unchecked` internally
-- **Safety Guarantees**:
-  - Validated by `debug_assert!(self.is_valid())` in debug builds
-  - Farvardin 1st is always valid for any Persian year (1-9999)
+## Description
 
-## Behavior
-- Preserves original year
-- Sets month to 1 (Farvardin)
-- Sets day to 1 (Nowruz)
-- Zero validation overhead in release builds
+This method creates a new `ParsiDate` representing the beginning of the Persian calendar year in which the current date (`self`) falls. It preserves the **year** from the `self` instance but sets the **month** component to `1` (Farvardin) and the **day** component to `1`.
 
-## Examples
+**Safety & Performance:**
+For optimal performance, this method likely utilizes `unsafe { ParsiDate::new_unchecked }` or a similar internal mechanism that bypasses the standard validation checks of `ParsiDate::new`.
+
+This usage is considered safe under the assumption that the `self` instance is already a valid `ParsiDate`. The reasoning is:
+1.  If `self` is valid (which may be checked via `debug_assert!(self.is_valid())` in debug builds), its `year` component is inherently within the supported, valid range (e.g., [1, 9999]).
+2.  Month `1` (Farvardin) and Day `1` always form a valid date combination for any valid Persian calendar year.
+Therefore, constructing a date with the valid `self.year`, `month = 1`, and `day = 1` will always result in a valid `ParsiDate`.
+
+## Arguments
+
+This method takes no arguments other than the implicit `self` reference to the `ParsiDate` instance it is called on.
+
+## Returns
+
+*   A new `ParsiDate` instance representing Farvardin 1st of the same year as the `self` instance.
+
+*Note: Due to the safety assumptions and the fact that Farvardin 1st is always valid for a valid year, this method typically returns a `ParsiDate` directly, not wrapped in a `Result`.*
+
+## Examples (Rust)
+
 ```rust
-use parsidate::ParsiDate;
+use parsidate::ParsiDate; // Assuming ParsiDate exists
 
-// Mid-year example
-let summer_date = ParsiDate::new(1403, 5, 15).unwrap(); // Mordad 15th
-assert_eq!(
-    summer_date.first_day_of_year(),
-    ParsiDate::new(1403, 1, 1).unwrap() // Farvardin 1st, 1403
-);
+// Create a date in the middle of the year
+let date_mid_year = ParsiDate::new(1403, 5, 15).unwrap(); // Mordad 15th, 1403
 
-// Year-end example (common year)
-let year_end = ParsiDate::new(1404, 12, 29).unwrap(); // Esfand 29th
-assert_eq!(
-    year_end.first_day_of_year(),
-    ParsiDate::new(1404, 1, 1).unwrap() // Farvardin 1st, 1404
-);
-```
+// Get the first day of that year
+let first_day = date_mid_year.first_day_of_year();
 
-## Key Properties
+// Verify the result
+assert_eq!(first_day.year(), 1403);
+assert_eq!(first_day.month(), 1);
+assert_eq!(first_day.day(), 1);
+// Compare with a date constructed normally
+assert_eq!(first_day, ParsiDate::new(1403, 1, 1).unwrap());
 
-Deterministic: Always returns Farvardin 1st for valid input
 
-## Performance:
+// Create a date at the end of a different year
+let date_end_year = ParsiDate::new(1404, 12, 29).unwrap(); // Esfand 29th, 1404 (common year)
 
-No month/day validation needed
-~50% faster than safe constructor in benchmarks
+// Get the first day of that year
+let first_day_for_end = date_end_year.first_day_of_year();
 
-## Safety:
+// Verify the result
+assert_eq!(first_day_for_end.year(), 1404);
+assert_eq!(first_day_for_end.month(), 1);
+assert_eq!(first_day_for_end.day(), 1);
+assert_eq!(first_day_for_end, ParsiDate::new(1404, 1, 1).unwrap());
 
-Debug builds validate original date
-Release builds trust caller to provide valid date
-
-Note: While unsafe is used, the contract is upheld by Persian calendar rules where year 1-9999 with month=1 and day=1 is always valid.
-
+// Example with a date that is already the first day
+let date_first_day = ParsiDate::new(1399, 1, 1).unwrap();
+let first_day_again = date_first_day.first_day_of_year();
+assert_eq!(first_day_again, ParsiDate::new(1399, 1, 1).unwrap());

@@ -1,4 +1,4 @@
-# Method `month`
+# `month` Function
 
 Returns the numerical representation of the month component of the Persian date.
 

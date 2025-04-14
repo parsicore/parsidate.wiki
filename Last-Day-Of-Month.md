@@ -1,54 +1,64 @@
-# `last_day_of_month` Function
+# Method `last_day_of_month`
 
-Returns a new `ParsiDate` instance representing the date of the last day of the month for the current date's year and month.
+Returns a new `ParsiDate` instance representing the last day of the month for the date represented by `self`.
 
 ## Description
 
-This method calculates the actual last day of the month (which can be 29, 30, or 31 depending on the month) based on the `self.month` and whether `self.year` is a leap year (specifically for the month of Esfand, month 12).
+This method calculates the date corresponding to the very end of the month in which the current date (`self`) resides. It preserves the **year** and **month** from the `self` instance but calculates and sets the **day** component to the actual last day of that specific month.
 
-It then constructs and returns a new `ParsiDate` instance set to that last day, while keeping the year and month the same as the original instance (`self`).
+The calculation determines the correct last day number (29, 30, or 31) by considering the `month` and whether the `year` of `self` is a Persian leap year (this is particularly relevant for determining if Esfand, month 12, has 29 or 30 days). This is typically done using the logic equivalent to `ParsiDate::days_in_month(self.year(), self.month())`.
 
-**Assumption:** This method assumes that the `self` instance upon which it is called is already a valid `ParsiDate`. A `debug_assert!(self.is_valid())` is included to help catch violations of this assumption during development.
+**Safety & Performance:**
+For performance, this method may utilize `unsafe { ParsiDate::new_unchecked }` or a similar internal, optimized constructor, bypassing standard validation.
 
-## Safety & Performance
+This optimization is considered safe based on the assumption that the `self` instance is already a valid `ParsiDate`. The reasoning is:
+1.  If `self` is valid (which may be checked via `debug_assert!(self.is_valid())` in debug builds), its `year` and `month` are valid components.
+2.  The calculation `ParsiDate::days_in_month(self.year(), self.month())` correctly determines the *actual* number of days (e.g., 29, 30, or 31) that exist in that specific month and year.
+3.  Constructing a new `ParsiDate` using the valid `self.year`, `self.month`, and this correctly calculated last day number will inherently result in a valid `ParsiDate`.
 
-For performance reasons, this method internally uses `unsafe { ParsiDate::new_unchecked }` to create the resulting `ParsiDate`. This is considered **safe** under the following conditions and reasoning:
+## Arguments
 
-1.  **Valid `self` Assumption:** The method relies on the caller ensuring that the `self` instance is valid (as checked by the `debug_assert!`).
-2.  **Correct Day Calculation:** The `ParsiDate::days_in_month` (or a similar internal function) is assumed to correctly calculate the valid number for the last day (29, 30, or 31) based on the `self.year` and `self.month` (which are assumed valid).
-3.  **Guaranteed Validity:** Constructing a new `ParsiDate` using the *same* year and month as the valid `self`, and the *correctly calculated last day* for that month/year, is guaranteed to result in a valid date.
-
-Therefore, the `unsafe` block is used purely as an optimization to bypass the validation checks that `ParsiDate::new()` would normally perform, as the validity is guaranteed by the logic.
+This method takes no arguments other than the implicit `self` reference to the `ParsiDate` instance it is called on.
 
 ## Returns
 
-*   A new `ParsiDate` instance representing the last day of the month corresponding to the `self` instance's year and month.
+*   A new `ParsiDate` instance representing the last day (day 29, 30, or 31) of the same month and year as the `self` instance.
+
+*Note: Because it assumes `self` is valid and the calculated last day is inherently valid for that month/year, this method typically returns a `ParsiDate` directly, not a `Result`.*
 
 ## Examples (Rust)
 
 ```rust
-use parsidate::ParsiDate; // Assuming use of a hypothetical ParsiDate struct
+use parsidate::ParsiDate; // Assuming ParsiDate exists
 
-// Example 1: Month with 31 days (Farvardin / Month 1)
-let date_farvardin = ParsiDate::new(1403, 1, 15).unwrap();
+// --- Month with 31 days (e.g., Farvardin) ---
+let date_farvardin = ParsiDate::new(1403, 1, 15).unwrap(); // Farvardin 15th
 let last_day_farvardin = date_farvardin.last_day_of_month();
-// Expected: 1403-01-31
+assert_eq!(last_day_farvardin.day(), 31);
 assert_eq!(last_day_farvardin, ParsiDate::new(1403, 1, 31).unwrap());
 
-// Example 2: Month with 30 days (Mehr / Month 7)
-let date_mehr = ParsiDate::new(1403, 7, 10).unwrap();
+// --- Month with 30 days (e.g., Mehr) ---
+let date_mehr = ParsiDate::new(1403, 7, 10).unwrap(); // Mehr 10th
 let last_day_mehr = date_mehr.last_day_of_month();
-// Expected: 1403-07-30
+assert_eq!(last_day_mehr.day(), 30);
 assert_eq!(last_day_mehr, ParsiDate::new(1403, 7, 30).unwrap());
 
-// Example 3: Esfand (Month 12) in a leap year (1403 is leap) - 30 days
-let date_esfand_leap = ParsiDate::new(1403, 12, 5).unwrap();
+// --- Month 12 (Esfand) in a Leap Year (1403 is leap) ---
+// Esfand has 30 days in a leap year.
+let date_esfand_leap = ParsiDate::new(1403, 12, 5).unwrap(); // Esfand 5th, 1403
 let last_day_esfand_leap = date_esfand_leap.last_day_of_month();
-// Expected: 1403-12-30
+assert_eq!(last_day_esfand_leap.day(), 30);
 assert_eq!(last_day_esfand_leap, ParsiDate::new(1403, 12, 30).unwrap());
 
-// Example 4: Esfand (Month 12) in a common year (1404 is common) - 29 days
-let date_esfand_common = ParsiDate::new(1404, 12, 5).unwrap();
+// --- Month 12 (Esfand) in a Common Year (1404 is common) ---
+// Esfand has 29 days in a common year.
+let date_esfand_common = ParsiDate::new(1404, 12, 5).unwrap(); // Esfand 5th, 1404
 let last_day_esfand_common = date_esfand_common.last_day_of_month();
-// Expected: 1404-12-29
+assert_eq!(last_day_esfand_common.day(), 29);
 assert_eq!(last_day_esfand_common, ParsiDate::new(1404, 12, 29).unwrap());
+
+// --- Calling on a date that is already the last day ---
+let last_day_already = ParsiDate::new(1402, 9, 30).unwrap(); // Azar 30th
+let result_last = last_day_already.last_day_of_month();
+// Should return the same date
+assert_eq!(result_last, ParsiDate::new(1402, 9, 30).unwrap());

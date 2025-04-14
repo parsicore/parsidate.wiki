@@ -1,4 +1,4 @@
-# `format` Method Documentation
+# Method `format`
 
 Formats a `ParsiDate` into a string using predefined styles or custom patterns.
 

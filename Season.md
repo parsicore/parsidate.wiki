@@ -1,4 +1,4 @@
-# `season` Method
+# Method `season` 
 
 Returns the Persian season (بهار, تابستان, پاییز, زمستان) corresponding to this `ParsiDate` instance.
 

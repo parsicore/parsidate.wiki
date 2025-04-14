@@ -1,4 +1,4 @@
-# `ParsiDate::parse` Function 
+# Function `ParsiDate::parse`  
 
 Parses a string representation of a Persian date into a `ParsiDate` instance, guided by a provided format pattern.
 

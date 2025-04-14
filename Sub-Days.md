@@ -1,4 +1,4 @@
-# `sub_days` Method
+# Method `sub_days` 
 Subtracts a specified number of days from this `ParsiDate`, returning a new `ParsiDate`.
 
 ## Description

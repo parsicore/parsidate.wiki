@@ -1,122 +1,92 @@
-# `add_months` Method 
+# Method `add_months`
 
-Adds a specified number of months to this `ParsiDate`, returning a new `ParsiDate`. Handles positive/negative inputs and day clamping.
+Adds a specified number of months to this `ParsiDate`, returning a new `ParsiDate` instance, handling day clamping when necessary.
 
 ## Description
 
-This method calculates the date that occurs a specified number of months after or before the current `ParsiDate` instance. It adjusts the month and, if necessary, the year component accordingly.
+This method calculates a new date by adding (or subtracting) a given number of months to the current `ParsiDate` instance (`self`). The operation correctly adjusts the month and, if necessary, the year.
 
-The input `months_to_add` can be positive to move forward in time or negative to move backward.
+A key feature of this method is **day clamping**. If the day component of the original date (`self.day()`) is greater than the number of days in the resulting month (after adding `months_to_add`), the day of the new `ParsiDate` will be adjusted ("clamped") down to the last valid day of that target month. For example, adding one month to Farvardin 31st (which has 31 days) results in Ordibehesht 31st (which also has 31 days, so no clamping occurs). However, adding six months to Farvardin 31st targets Mehr (which has 30 days), so the result will be clamped to Mehr 30th. This logic also correctly handles the varying length of Esfand (29 or 30 days) in leap years.
 
-A crucial behavior of this method is **day clamping**: If the day of the month in the original date (`self.day()`) is greater than the number of days allowed in the calculated target month (after adding/subtracting `months_to_add`), the day in the resulting `ParsiDate` will be adjusted downwards ("clamped") to the last valid day of that target month.
-
-## How it Works
-
-1.  **Validation:** Checks if the starting `ParsiDate` (`self`) is valid.
-2.  **Month/Year Calculation:** Calculates the target month and year by adding `months_to_add` to the current month, handling year rollovers correctly (both forward and backward).
-3.  **Day Determination (with Clamping):**
-    *   Determines the maximum number of days in the target month of the target year (e.g., 31, 30, or 29/30 for Esfand).
-    *   Compares the original day (`self.day()`) with this maximum.
-    *   If `self.day()` is greater than the maximum days allowed, the resulting day is set to the maximum days (clamped).
-    *   Otherwise, the resulting day is set to `self.day()`.
-4.  **Construction:** Creates the new `ParsiDate` with the calculated target year, target month, and (potentially clamped) day.
+The `months_to_add` argument can be positive to advance the date forward or negative to move the date backward in time.
 
 ## Arguments
 
-*   `months_to_add`: The number of months to add (`i32` or similar signed integer type).
+*   `months_to_add`: The number of months to add to the current date (`i32` or a similar signed integer type).
     *   A positive value moves the date forward.
     *   A negative value moves the date backward.
+    *   A value of zero results in a `ParsiDate` identical to the original.
 
 ## Returns
 
-*   `Ok(ParsiDate)`: If the starting date is valid and the calculation results in a valid `ParsiDate` within the supported year range (typically 1-9999), returns the new `ParsiDate` instance (with potentially clamped day) wrapped in `Ok`.
-*   `Err(DateError::...)`: Returns an error if any step fails:
-    *   `DateError::InvalidDate`: If the starting `ParsiDate` instance (`self`) fails its internal validity check.
-    *   `DateError::ArithmeticOverflow`: If the month/year calculation results in a year outside the supported range [1, 9999], or if an internal integer overflow occurs during the calculation (less likely with standard types).
+*   `Ok(ParsiDate)`: If the starting `ParsiDate` is valid and the resulting date (after potential day clamping and year adjustment) falls within the supported range of `ParsiDate` (typically years 1-9999), returns the new `ParsiDate` wrapped in `Ok`.
+*   `Err(DateError::InvalidDate)`: If the starting `ParsiDate` instance (`self`) represents an invalid date according to Persian calendar rules.
+*   `Err(DateError::ArithmeticOverflow)`: If adding `months_to_add` results in a year that falls outside the supported range (e.g., year 0 or year 10000+), or if an internal overflow occurs during the month/year calculation.
 
 ## Examples (Rust)
 
 ```rust
 use parsidate::{ParsiDate, DateError}; // Assuming these types exist
 
-let date = ParsiDate::new(1403, 1, 31).unwrap(); // Farvardin 31st, 1403 (1403 is leap)
+// --- Addition Examples ---
 
-// --- Adding Months ---
+let date1 = ParsiDate::new(1403, 1, 31).unwrap(); // Farvardin 31st (Month 1 has 31 days)
 
-// Add 1 month: -> Ordibehesht (Month 2, 31 days). Day 31 is valid, no clamp.
-assert_eq!(
-    date.add_months(1),
-    Ok(ParsiDate::new(1403, 2, 31).unwrap())
-);
+// Add 1 month -> Ordibehesht 31st (Month 2 has 31 days, no clamping)
+assert_eq!(date1.add_months(1), Ok(ParsiDate::new(1403, 2, 31).unwrap()));
 
-// Add 6 months: -> Mehr (Month 7, 30 days). Original day 31 > 30, so clamped to 30.
-assert_eq!(
-    date.add_months(6),
-    Ok(ParsiDate::new(1403, 7, 30).unwrap()) // Day clamped to 30
-);
+// Add 6 months -> Mehr 30th (Month 7 has 30 days, day clamped from 31)
+assert_eq!(date1.add_months(6), Ok(ParsiDate::new(1403, 7, 30).unwrap()));
 
-// Add 11 months: -> Esfand (Month 12). Year 1403 is leap (Esfand has 30 days).
-// Original day 31 > 30, so clamped to 30.
-assert_eq!(
-    date.add_months(11),
-    Ok(ParsiDate::new(1403, 12, 30).unwrap()) // Day clamped to 30
-);
+// Add 8 months -> Azar 30th (Month 9 has 30 days, day clamped from 31)
+assert_eq!(date1.add_months(8), Ok(ParsiDate::new(1403, 9, 30).unwrap()));
 
-// Add 12 months (1 full year): -> Farvardin 31st of next year (1404)
-assert_eq!(
-    date.add_months(12),
-    Ok(ParsiDate::new(1404, 1, 31).unwrap())
-);
+// Add 11 months -> Esfand 30th (1403 is a leap year, Month 12 has 30 days, day clamped from 31)
+assert_eq!(date1.add_months(11), Ok(ParsiDate::new(1403, 12, 30).unwrap()));
 
-// Add 13 months: -> Ordibehesht 31st of next year (1404)
-assert_eq!(
-    date.add_months(13),
-    Ok(ParsiDate::new(1404, 2, 31).unwrap())
-);
+// Add 12 months -> Farvardin 31st of next year (Year rollover)
+assert_eq!(date1.add_months(12), Ok(ParsiDate::new(1404, 1, 31).unwrap()));
 
-// Add months to Esfand in common year (1404 has 29 days) -> Check clamp
-let date_next = ParsiDate::new(1404, 1, 31).unwrap(); // Farvardin 31st, 1404 (common)
-assert_eq!(
-    date_next.add_months(11), // Target: 1404-12 (Esfand)
-    Ok(ParsiDate::new(1404, 12, 29).unwrap()) // Clamped to 29
-);
+// Add 13 months -> Ordibehesht 31st of next year (1404 Month 2 has 31 days)
+assert_eq!(date1.add_months(13), Ok(ParsiDate::new(1404, 2, 31).unwrap()));
 
-// --- Subtracting Months (Negative Input) ---
+// Add 23 months -> Esfand 29th of 1404 (1404 is NOT leap, Month 12 has 29 days, day clamped from 31)
+assert_eq!(date1.add_months(23), Ok(ParsiDate::new(1404, 12, 29).unwrap()));
 
-let date_mid = ParsiDate::new(1403, 7, 15).unwrap(); // Mehr 15th, 1403
-
-// Subtract 7 months: -> Esfand 15th of previous year (1402).
-// Assume 1402 is common. Day 15 is valid, no clamp.
-assert_eq!(
-    date_mid.add_months(-7),
-    Ok(ParsiDate::new(1402, 12, 15).unwrap())
-);
-
-let date_esfand_30 = ParsiDate::new(1403, 12, 30).unwrap(); // Esfand 30th, 1403 (leap)
-// Subtract 1 month: -> Bahman (Month 11, 30 days). Day 30 is valid, no clamp.
-assert_eq!(
-    date_esfand_30.add_months(-1),
-    Ok(ParsiDate::new(1403, 11, 30).unwrap())
-);
-
-// Subtract 12 months: -> Esfand 30th of previous year (1402) ? No, 1402 is common.
-// Target month is 1402-12 (Esfand, 29 days). Original day 30 > 29 -> clamp.
-assert_eq!(
-    date_esfand_30.add_months(-12),
-    Ok(ParsiDate::new(1402, 12, 29).unwrap()) // Clamped to 29
-);
+// Add zero months
+assert_eq!(date1.add_months(0), Ok(ParsiDate::new(1403, 1, 31).unwrap()));
 
 
-// --- Example Resulting in Error (Out of Range) ---
+// --- Subtraction Examples ---
 
-let earliest_date = ParsiDate::new(1, 1, 1).unwrap(); // First supported date
+let date2 = ParsiDate::new(1403, 5, 31).unwrap(); // Mordad 31st (Month 5 has 31 days)
 
-// Subtracting 1 month goes before the supported year 1
-let result = earliest_date.add_months(-1);
-assert!(result.is_err());
-// Error should be ArithmeticOverflow or similar
-// assert_eq!(result, Err(DateError::ArithmeticOverflow));
+// Subtract 1 month -> Tir 31st (Month 4 has 31 days, no clamping)
+assert_eq!(date2.add_months(-1), Ok(ParsiDate::new(1403, 4, 31).unwrap()));
 
-// Adding months to exceed the max year (assuming 9999) might also error
-// let latest_date = ParsiDate::new(9999, 1, 1).unwrap();
-// assert!(latest_date.add_months(12).is_err()); // Might result in year 10000
+// Subtract 5 months -> Esfand 30th, 1402 (1402 NOT leap, Month 12 has 29 days, day clamped from 31)
+// Let's recheck the date math: 1403/05/31 - 5 months = 1402/12/31 -> Clamp to 1402/12/29
+assert_eq!(date2.add_months(-5), Ok(ParsiDate::new(1402, 12, 29).unwrap()));
+
+// Subtract 12 months -> Mordad 31st of previous year
+assert_eq!(date2.add_months(-12), Ok(ParsiDate::new(1402, 5, 31).unwrap()));
+
+let date3 = ParsiDate::new(1403, 1, 15).unwrap(); // Farvardin 15th
+
+// Subtract 1 month -> Esfand 15th, 1402 (1402 NOT leap)
+assert_eq!(date3.add_months(-1), Ok(ParsiDate::new(1402, 12, 15).unwrap()));
+
+// --- Error Case: Resulting Year Out of Range ---
+let early_date = ParsiDate::new(1, 1, 1).unwrap();
+
+// Try to subtract months to go before the supported year 1
+let result_too_early = early_date.add_months(-1);
+assert!(result_too_early.is_err());
+// The specific error might be ArithmeticOverflow or InvalidDate depending on implementation
+// assert_eq!(result_too_early, Err(DateError::ArithmeticOverflow)); // Example assertion
+
+let late_date = ParsiDate::new(9999, 12, 1).unwrap();
+// Try to add months resulting in a year beyond the supported range (e.g., > 9999)
+let result_too_late = late_date.add_months(1);
+assert!(result_too_late.is_err());
+// assert_eq!(result_too_late, Err(DateError::ArithmeticOverflow)); // Example assertion

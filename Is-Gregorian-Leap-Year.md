@@ -1,4 +1,4 @@
-# Static Method `is_gregorian_leap_year` (on ParsiDate)
+# Static Method `is_gregorian_leap_year`
 
 Determines whether a given year is a leap year according to the rules of the Gregorian calendar.
 

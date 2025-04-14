@@ -1,4 +1,4 @@
-# `start_of_season` Method 
+# Method `start_of_season`  
 
 Returns a new `ParsiDate` instance representing the first day of the season in which the current date falls.
 

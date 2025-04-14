@@ -1,4 +1,4 @@
-# `ordinal` Method
+# Method `ordinal` 
 
 Calculates the day number within the year, commonly known as the ordinal day.
 

@@ -1,4 +1,4 @@
-# `last_day_of_year` Function
+# Method `last_day_of_year`
 
 Returns a new `ParsiDate` instance representing the date of the last day of the year for the current date's year.
 

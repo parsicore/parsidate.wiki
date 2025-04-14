@@ -1,4 +1,4 @@
-# `sub_months` Method 
+# Method `sub_months` 
 
 Subtracts a specified number of months from this `ParsiDate`, returning a new `ParsiDate`.
 

@@ -1,52 +1,70 @@
-# `is_persian_leap_year` Function
+# Static Method `is_persian_leap_year`
 
-Determines if a given Persian (Hejri-Shamsi) year is a leap year based on a common algorithmic approximation.
+Determines whether a given Persian (Solar Hijri / Jalali) year is a leap year, based on a widely used algorithmic approximation.
 
 ## Description
 
-The Persian calendar’s leap year rule is precisely determined by astronomical observation (the timing of the vernal equinox). However, a highly accurate algorithmic approximation based on a **33-year cycle** is widely used for computational purposes. This function implements that approximation.
+This static method checks if the provided Persian `year` is considered a leap year. Because the official Persian calendar leap year determination is based on astronomical observation (the precise timing of the vernal equinox), a purely algorithmic approach is often used for computational purposes.
 
-According to this algorithm, a year `y` is considered a leap year if the remainder of `y` divided by 33 is one of the following values:
+This function implements a common and highly accurate algorithmic approximation based on a 33-year cycle. According to this algorithm, a Persian `year` is designated as a leap year if the remainder of `year` divided by 33 is one of the following specific values:
 
-**1, 5, 9, 13, 17, 22, 26, or 30**
+**`1, 5, 9, 13, 17, 22, 26, 30`**
 
-## Notes
+Years less than 1 are explicitly considered non-leap by this function.
 
-*   Years less than 1 (e.g., year 0 or negative years) are considered **non-leap** by this function.
-*   **Important:** While this 33-year cycle algorithm is extremely accurate for historical and near-future dates, it remains an **approximation** of the true astronomical rule. For applications requiring the utmost precision tied to the exact vernal equinox timing, astronomical calculations should be used.
+**Note:** While this 33-year cycle algorithm provides excellent accuracy for most historical and near-future dates, it remains an *approximation* of the true astronomical rule. Discrepancies could potentially arise for years very far in the past or future compared to dates calculated strictly based on vernal equinox timing.
 
 ## Arguments
 
-*   `year` (`i32` or similar integer type): The Persian year to check.
+*   `year`: The Persian calendar year (e.g., `1399`, `1403`) as an integer type (e.g., `i32`) to be checked.
 
 ## Returns
 
-*   `true`: If the year is determined to be a leap year according to the 33-year cycle algorithm.
-*   `false`: Otherwise (if the year is common or less than 1).
+*   `true` if the specified `year` is determined to be a leap year according to the 33-year cycle algorithm (i.e., `year % 33` is in the set `{1, 5, 9, 13, 17, 22, 26, 30}`).
+*   `false` otherwise (including cases where `year < 1`).
+
+*Note: This method performs a calculation based on the described algorithm and does not typically return errors.*
 
 ## Examples (Rust)
 
 ```rust
-// Assuming use of a hypothetical library like parsidate
-// use parsidate::ParsiDate;
+use parsidate::ParsiDate; // Assuming ParsiDate provides this static method
 
-// 1399 is a leap year (1399 % 33 = 30)
+// --- Leap Year Cases (Remainder is in {1, 5, 9, 13, 17, 22, 26, 30}) ---
+
+// 1399 % 33 = 30. Remainder 30 IS in the set -> Leap
 assert!(ParsiDate::is_persian_leap_year(1399));
 
-// 1400 is a common year (1400 % 33 = 14, which is not in the leap remainder list)
-assert!(!ParsiDate::is_persian_leap_year(1400));
-
-// 1403 is a leap year (1403 % 33 = 17)
+// 1403 % 33 = 17. Remainder 17 IS in the set -> Leap
 assert!(ParsiDate::is_persian_leap_year(1403));
 
-// 1404 is a common year (1404 % 33 = 18)
-assert!(!ParsiDate::is_persian_leap_year(1404));
-
-// 1408 is a leap year (1408 % 33 = 22)
+// 1408 % 33 = 22. Remainder 22 IS in the set -> Leap
 assert!(ParsiDate::is_persian_leap_year(1408));
 
-// Year 0 is considered non-leap
+// Check other leap remainders (e.g., 1, 5, 9...)
+assert!(ParsiDate::is_persian_leap_year(1387)); // 1387 % 33 = 1 -> Leap
+assert!(ParsiDate::is_persian_leap_year(1391)); // 1391 % 33 = 5 -> Leap
+assert!(ParsiDate::is_persian_leap_year(1395)); // 1395 % 33 = 9 -> Leap
+
+
+// --- Common Year Cases (Remainder is NOT in the set) ---
+
+// 1400 % 33 = 14. Remainder 14 is NOT in the set -> Common
+assert!(!ParsiDate::is_persian_leap_year(1400));
+
+// 1404 % 33 = 18. Remainder 18 is NOT in the set -> Common
+assert!(!ParsiDate::is_persian_leap_year(1404));
+
+// Check other common remainders
+assert!(!ParsiDate::is_persian_leap_year(1401)); // 1401 % 33 = 15 -> Common
+assert!(!ParsiDate::is_persian_leap_year(1402)); // 1402 % 33 = 16 -> Common
+
+
+// --- Edge Cases (Years < 1) ---
+
+// Year 0 is not considered leap
 assert!(!ParsiDate::is_persian_leap_year(0));
 
-// Negative years are considered non-leap
+// Negative years are not considered leap
 assert!(!ParsiDate::is_persian_leap_year(-5));
+assert!(!ParsiDate::is_persian_leap_year(-33));

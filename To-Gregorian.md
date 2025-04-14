@@ -1,4 +1,4 @@
-# `to_gregorian` Method 
+# Method `to_gregorian`  
 
 Converts this Persian (Jalali) `ParsiDate` instance to its equivalent Gregorian date represented by `chrono::NaiveDate`.
 

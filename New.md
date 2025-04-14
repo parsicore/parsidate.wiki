@@ -1,4 +1,4 @@
-# `ParsiDate::new` Constructor
+# Constructor `ParsiDate::new`
 
 Creates a new `ParsiDate` instance from individual year, month, and day components, performing validation.
 

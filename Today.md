@@ -1,4 +1,4 @@
-# `ParsiDate::today` Static Function 
+# Static Function `ParsiDate::today`  
 
 Returns the current system date, converted to a `ParsiDate` instance.
 

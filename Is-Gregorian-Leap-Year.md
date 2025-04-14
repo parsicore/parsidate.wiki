@@ -1,52 +1,62 @@
-# `is_gregorian_leap_year` Function 
+# Static Method `is_gregorian_leap_year` (on ParsiDate)
 
-Determines whether a Gregorian calendar year is a leap year.
+Determines whether a given year is a leap year according to the rules of the Gregorian calendar.
 
-## Leap Year Rules
-1. **Divisible by 4**: Yes → Potential leap year  
-   No → Common year
-2. **Divisible by 100**: Yes → Not leap year *unless*...  
-3. **Divisible by 400**: Yes → Leap year exception
+## Description
+
+This static method checks if the provided `year` qualifies as a leap year based on the standard Gregorian calendar algorithm. This is distinct from the Persian calendar leap year rules.
+
+The Gregorian leap year rules implemented are:
+1.  A year **is** a leap year if it is evenly divisible by 4.
+2.  **However,** if a year is evenly divisible by 100, it is **not** a leap year...
+3.  **Unless** that year is also evenly divisible by 400, in which case it **is** a leap year.
+
+This method is useful for contexts where interactions or conversions between Persian and Gregorian dates occur.
 
 ## Arguments
-- `year`: Gregorian year (any integer)
+
+*   `year`: The Gregorian calendar year (e.g., `1900`, `2000`, `2024`) as an integer type (e.g., `i32`) to be checked.
 
 ## Returns
-- `true` if leap year
-- `false` if common year
 
-## Examples
+*   `true` if the specified `year` is a leap year according to the Gregorian calendar rules.
+*   `false` otherwise.
+
+*Note: This method performs a straightforward calculation based on divisibility rules and does not typically return errors.*
+
+## Examples (Rust)
+
 ```rust
-use parsidate::ParsiDate;
+use parsidate::ParsiDate; // Assuming ParsiDate provides this static method
 
-// 400-year exception (leap)
-assert!(ParsiDate::is_gregorian_leap_year(2000));
+// --- Leap Year Cases ---
 
-// Standard leap year (divisible by 4)
-assert!(ParsiDate::is_gregorian_leap_year(2024));
+// Divisible by 400 -> Is a leap year
+assert_eq!(ParsiDate::is_gregorian_leap_year(2000), true);
+assert!(ParsiDate::is_gregorian_leap_year(1600));
 
-// Century year exception (not leap)
-assert!(!ParsiDate::is_gregorian_leap_year(1900));
+// Divisible by 4 but not by 100 -> Is a leap year
+assert_eq!(ParsiDate::is_gregorian_leap_year(2024), true);
+assert!(ParsiDate::is_gregorian_leap_year(1996));
+assert!(ParsiDate::is_gregorian_leap_year(2020));
 
-// Non-leap year
-assert!(!ParsiDate::is_gregorian_leap_year(2021));
-```
 
-## Algorithm Implementation
-```rust
-pub fn is_gregorian_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-```
-## Key Properties
+// --- Common Year Cases ---
 
-### Deterministic:
-Same result for any given year
+// Divisible by 100 but not by 400 -> Is NOT a leap year
+assert_eq!(ParsiDate::is_gregorian_leap_year(1900), false);
+assert!(!ParsiDate::is_gregorian_leap_year(1700));
+assert!(!ParsiDate::is_gregorian_leap_year(1800));
+assert!(!ParsiDate::is_gregorian_leap_year(2100));
 
-### Historical Accuracy:
-Matches Gregorian calendar rules since 1582
+// Not divisible by 4 -> Is NOT a leap year
+assert_eq!(ParsiDate::is_gregorian_leap_year(2021), false);
+assert!(!ParsiDate::is_gregorian_leap_year(2023));
+assert!(!ParsiDate::is_gregorian_leap_year(1997));
 
-### Performance:
-
-Uses simple modulus operations
-No branching needed for most years
+// --- Edge Cases (if applicable, though rules are clear) ---
+// Check year 0 or negative years if relevant to the type,
+// although calendar years are typically positive.
+// Assuming standard positive year input:
+// assert_eq!(ParsiDate::is_gregorian_leap_year(4), true);
+// assert_eq!(ParsiDate::is_gregorian_leap_year(100), false);

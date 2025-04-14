@@ -1,4 +1,4 @@
-# `ParsiDate::new_unchecked` Constructor (unsafe)
+# Constructor (unsafe) `ParsiDate::new_unchecked` 
 
 Creates a new `ParsiDate` instance from year, month, and day components **without performing any validation**.
 

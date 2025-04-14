@@ -1,4 +1,4 @@
-# `weekday` Method 
+# Method `weekday` 
 
 Returns the full Persian name of the weekday corresponding to this `ParsiDate`.
 

@@ -1,4 +1,4 @@
-# `year` Method 
+# Method `year` 
 
 Returns the year component of the Persian date.
 

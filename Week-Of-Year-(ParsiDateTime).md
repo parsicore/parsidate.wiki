@@ -4,7 +4,7 @@ Calculates the week number of the year for this date-time’s date component.
 
 ## Description
 
-This method determines the week number for the date component of the `ParsiDateTime` instance within its corresponding Persian (Solar Hijri) year. It achieves this by **delegating the calculation** directly to the `ParsiDate::week_of_year` method, using only the date part (year, month, day) of the `ParsiDateTime`.
+This method determines the week number for the date component of the `ParsiDateTime` instance within its corresponding Persian (Solar Hijri) year. It achieves this by **delegating the calculation** directly to the `[ParsiDate::week_of_year](https://github.com/jalalvandi/ParsiDate/wiki/Week-Of-Year)` method, using only the date part (year, month, day) of the `ParsiDateTime`.
 
 **The time component (hour, minute, second) is completely ignored in this calculation.**
 

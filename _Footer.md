@@ -1,2 +1,1 @@
-**This wiki is not complete at this time and is being completed over time. To view the complete documentation, visit this link:**
-[https://docs.rs/parsidate/latest](https://docs.rs/parsidate/latest)
+NOTE: If you see any logical, syntactic, or coding errors on any of the pages of this wiki or documentation, please let us know so that we can help each other keep it complete.
